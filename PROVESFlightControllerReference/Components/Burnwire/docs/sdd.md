@@ -16,13 +16,13 @@ Add sequence diagrams here
 Add requirements in the chart below
 | Name | Description | Validation |
 | ---- | -----------  | ------ |
-|BW-001|The burnwire shall turn on and off in response to a port calls (TBR for antenna deployer component) |Hardware Test|
-|BW-002|The burnwire shall turn on and off in response to commands (TBR for testing for now) |Hardware Test|
-|BW-003|The burnwire component shall provide an event when it is turned on and off |Integration Test|
-|BW-004|The burnwire component shall activate by turning both the GPIO pins that activate the burnwire | Hardware Test|
-|BW-005|The burnwire component shall be controlled by a safety timeout attached to a 1Hz rate group |Integration Test|
-|BW-006|The safety timeout shall emit an event when it is changes | Integration test|
-|BW-007|The burnwire safety time shall emit an event when it starts and stops |Integration Test|
+|BW-001|The burnwire shall turn on and off in response to a port calls (TBR for antenna deployer component) |Hardware Test, Unit Test|
+|BW-002|The burnwire shall turn on and off in response to commands (TBR for testing for now) |Hardware Test, Unit Test|
+|BW-003|The burnwire component shall provide an event when it is turned on and off |Integration Test, Unit Test|
+|BW-004|The burnwire component shall activate by turning both the GPIO pins that activate the burnwire | Hardware Test, Unit Test|
+|BW-005|The burnwire component shall be controlled by a safety timeout attached to a 1Hz rate group |Integration Test, Unit Test|
+|BW-006|The safety timeout shall emit an event when it is changes | Integration test, Unit Test|
+|BW-007|The burnwire safety time shall emit an event when it starts and stops |Integration Test, Unit Test|
 
 ## Port Descriptions
 Name | Type | Description |
@@ -58,6 +58,18 @@ Add unit test descriptions in the chart below
 | Name | Description | Output | Coverage |
 |------|-------------|--------|----------|
 |test_01_start_and_stop_burnwire|Tests the burnwire functionality by enabling it and asserting that the power consumption of the satellite increases.|Integration|---|
+|Nominal.StartCommand|`START_BURNWIRE` responds OK and reports the start and the timer length. The pins wait for the first tick.|Unit|BW-002, BW-003, BW-006|
+|Nominal.FirstTickDrivesBothPins|The first tick drives both GPIO pins HIGH. Later ticks leave them alone.|Unit|BW-004, BW-007|
+|Nominal.StopCommand|`STOP_BURNWIRE` responds OK, drives both pins LOW and reports the burn time.|Unit|BW-002, BW-003, BW-004|
+|Nominal.StartStopPorts|`burnStart` and `burnStop` act like the commands, without a command response.|Unit|BW-001, BW-003|
+|Nominal.StopBeforeFirstTick|A stop before the first tick keeps the pins from going HIGH.|Unit|BW-001|
+|Nominal.IdleTicksDoNothing|Ticks without a burn cause no GPIO calls and no events.|Unit|BW-005|
+|SafetyTimer.DefaultStopsOnTenthTick|With the default `SAFETY_TIMER`, the burn stops by itself on tick 10.|Unit|BW-005, BW-007|
+|SafetyTimer.FollowsParameter|`SAFETY_TIMER` sets the tick on which the burn stops.|Unit|BW-005, BW-006|
+|SafetyTimer.LoweredDuringBurn|A `SAFETY_TIMER` lowered below the current count stops the burn on the next tick.|Unit|BW-005|
+|SafetyTimer.ZeroAndOneStopOnFirstTick|Records current behavior: 0 and 1 both raise and lower the pins in the same tick.|Unit|BW-005|
+|SafetyTimer.RestartResetsCount|Records current behavior: a start during a burn restarts the safety count.|Unit|BW-005|
+|Error.GpioFailureIsTolerated|Records current behavior: a failing GPIO driver is not reported.|Unit|---|
 
 
 ## Parameter
